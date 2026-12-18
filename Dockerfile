@@ -1,4 +1,4 @@
-FROM alpine:3.16
+FROM alpine:3.25
 
 RUN apk -U add dumb-init nginx \
     && rm -rf /etc/nginx/conf.d
