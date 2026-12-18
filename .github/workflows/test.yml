@@ -63,6 +63,4 @@ jobs:
           context: .
           pull: true
           push: true
-          tags: |
-            enrise/default-backend:latest
-            enrise/default-backend:${{ github.sha }}
+          tags: enrise/default-backend:latest
