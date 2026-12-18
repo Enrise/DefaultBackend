@@ -1,0 +1,40 @@
+name: Test
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the image
+        run: docker build -t default-backend:test .
+
+      - name: Start the container
+        run: docker run -d --name default-backend -p 8000:8000 default-backend:test
+
+      - name: Wait until /healthz answers 200
+        run: |
+          for i in $(seq 1 30); do
+            if [ "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/healthz)" = "200" ]; then
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "/healthz did not answer 200 within 30 seconds"
+          exit 1
+
+      - name: Check that / answers 404 with the Enrise page
+        run: |
+          status=$(curl -s -o body.html -w '%{http_code}' http://localhost:8000/)
+          echo "HTTP status: $status"
+          [ "$status" = "404" ] || { echo "Expected 404"; exit 1; }
+          grep -q '<title>Page not found | Enrise</title>' body.html || { echo "The 404 page is not the Enrise page"; cat body.html; exit 1; }
+
+      - name: Show the container logs
+        if: always()
+        run: docker logs default-backend
